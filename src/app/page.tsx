@@ -1,82 +1,39 @@
-'use client';
+// The Schema Generator wizard is retired (darp-v2 pl-p5-10). Its class prompt editor and version
+// views live in the DataTwin admin console (darp-v2 admin-web, Platform > Knowledge and
+// templates). The wizard's components stay in the repo, unreachable, until they are deleted.
 
-import React from 'react';
-import { useAuth } from '../context/AuthContext';
-import { useWorkflow } from '../context/WorkflowContext';
-import { LoginPage } from '../components/auth/LoginPage';
-import { HistoryPage } from '../components/history/HistoryPage';
-import { AppHeader } from '../components/layout/AppHeader';
-import { WorkflowNavigation } from '../components/layout/WorkflowNavigation';
-import { GenerationModal } from '../components/layout/GenerationModal';
-import { BusinessInputStage } from '../components/stages/BusinessInputStage';
-import { RequirementsStage } from '../components/stages/RequirementsStage';
-import { ClassesStage } from '../components/stages/ClassesStage';
-import { SchemaStudioStage } from '../components/stages/SchemaStudioStage';
-import { FinalOutputStage } from '../components/stages/FinalOutputStage';
-import { AssistantPanel } from '../components/assistant/AssistantPanel';
+const ADMIN_CONSOLE_PATH = '/platform/knowledge-templates';
+
+function adminConsoleLink(): string | null {
+  const base = (process.env.NEXT_PUBLIC_ADMIN_CONSOLE_URL ?? '').trim().replace(/\/+$/, '');
+  return base ? `${base}${ADMIN_CONSOLE_PATH}` : null;
+}
 
 export default function Home() {
-  const { isAuthenticated, isLoading } = useAuth();
-  const { workflow, activeView } = useWorkflow();
-
-  // If initial auth check in progress, show minimal clean loader
-  if (isLoading) {
-    return (
-      <div className="h-screen w-screen flex items-center justify-center bg-neutral-50 dark:bg-neutral-950 text-neutral-400 text-xs font-medium">
-        Loading DataTwin Workspace...
-      </div>
-    );
-  }
-
-  // If not authenticated, render Login Page
-  if (!isAuthenticated) {
-    return <LoginPage />;
-  }
-
-  const renderActiveStage = () => {
-    switch (workflow.stage) {
-      case 'business-input':
-        return <BusinessInputStage />;
-      case 'requirements':
-        return <RequirementsStage />;
-      case 'classes':
-        return <ClassesStage />;
-      case 'schema':
-        return <SchemaStudioStage />;
-      case 'output':
-        return <FinalOutputStage />;
-      default:
-        return <BusinessInputStage />;
-    }
-  };
-
+  const link = adminConsoleLink();
   return (
-    <div className="h-screen w-screen flex flex-col bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased overflow-hidden selection:bg-neutral-200 dark:selection:bg-neutral-800">
-      {/* Top Fixed Application Header */}
-      <AppHeader />
-
-      {/* View Switcher: History Page vs. 3-Column Schema Generator Workspace */}
-      {activeView === 'history' ? (
-        <div className="flex-1 h-[calc(100vh-3.5rem)] overflow-y-auto bg-neutral-100/60 dark:bg-neutral-950 transition-colors duration-150">
-          <HistoryPage />
-        </div>
-      ) : (
-        <div className="flex-1 flex h-[calc(100vh-3.5rem)] overflow-hidden">
-          {/* Left Column: Fixed / Minimal Workflow Stepper Rail */}
-          <WorkflowNavigation />
-
-          {/* Center Column: Primary Independently Scrolling Canvas */}
-          <main className="flex-1 h-full overflow-y-auto bg-neutral-100/60 dark:bg-neutral-950 transition-colors duration-150">
-            {renderActiveStage()}
-          </main>
-
-          {/* Right Column: Fixed / Independently Scrolling DataTwin Schema Assistant */}
-          <AssistantPanel />
-        </div>
-      )}
-
-      {/* Dynamic Generation Progress Modal */}
-      <GenerationModal />
-    </div>
+    <main className="h-screen w-screen flex items-center justify-center bg-neutral-50 dark:bg-neutral-950 px-6">
+      <section className="max-w-lg text-center space-y-4">
+        <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+          The Schema Generator is retired
+        </h1>
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          Class prompts, knowledge and their versions are now edited, compared and published in the
+          DataTwin admin console, under Platform, Knowledge and templates.
+        </p>
+        {link ? (
+          <a
+            href={link}
+            className="inline-block rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900"
+          >
+            Open the admin console
+          </a>
+        ) : (
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            Open the admin console and go to <code>{ADMIN_CONSOLE_PATH}</code>.
+          </p>
+        )}
+      </section>
+    </main>
   );
 }
